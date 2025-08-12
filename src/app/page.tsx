@@ -1,95 +1,65 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
 
-export default function Home() {
+import type { ChangeEvent } from 'react';
+import { useState } from 'react';
+import LinkList from '@/components/LinkList';
+import LinkTextarea from '@/components/LinkTextarea';
+import { generateButtonStyle, indexPageContainerStyle, linkContainerStyle } from './styles.css';
+
+export default function IndexPage() {
+  const [linkText, setLinkText] = useState('');
+  const [modifiedLinkText, setModifiedLinkText] = useState<string[]>([]);
+
+  const onChangeLinkText = (e: ChangeEvent) => {
+    const { value } = e.target as HTMLTextAreaElement;
+    setLinkText(value);
+  };
+
+  /**
+   * 링크가 포함된 줄 글을 string[]으로 가공함.
+   * 1. 퀘이사존 텍스트와 링크를 제거함.
+   * 2. 줄바꿈을 기준으로 문자열을 분리한 후 링크가 포함된 텍스트만 필터링.
+   * 3. 가공된 string[]을 sort 한 후 리턴.
+   * @param text
+   */
+  const modifyLink = (text: string) => {
+    const removeQuasarZone = text
+      .replace(/퀘이사존/g, '')
+      .replace(/https:\/\/quasarzone\.com\//g, '')
+      .replace(/https:\/\/quasarzone\.com/g, '');
+    const linkList = removeQuasarZone.split('\n').filter((link) => link.includes('https://'));
+    return linkList.sort();
+  };
+
+  const onClickGenerateButton = () => {
+    setModifiedLinkText(modifyLink(linkText));
+  };
+
+  const LinkTextWithLineBreak = modifiedLinkText.join('\n');
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
+    <div className={indexPageContainerStyle}>
+      <div className={linkContainerStyle}>
+        <LinkTextarea
+          name="input-link-text"
+          value={linkText}
+          onChange={onChangeLinkText}
         />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <LinkTextarea
+          name="modified-link-text"
+          value={LinkTextWithLineBreak}
+          readonly
+        />
+        <LinkList linkList={modifiedLinkText} />
+      </div>
+      <button
+        type="button"
+        id="generate"
+        className={generateButtonStyle}
+        onClick={onClickGenerateButton}
+      >
+        생성
+      </button>
     </div>
   );
 }
